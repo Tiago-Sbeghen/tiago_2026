@@ -2,12 +2,18 @@
 $pageTitle = 'Tarefas';
 $status = $_GET['status'] ?? '';
 $sql = 'SELECT * FROM tarefas';
+$params = [];
 if ($status !== '') {
-    $sql .= " WHERE status='Pendente'";
+    $sql .= ' WHERE status = ?';
+    $params[] = $status;
 }
 $sql .= ' ORDER BY prazo';
-$tarefas = $pdo->query($sql)->fetchAll();
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$tarefas = $stmt->fetchAll();
 require '../includes/header.php'; ?>
+
+
 <div class="head">
     <div>
         <h1>Tarefas</h1>
@@ -21,6 +27,7 @@ require '../includes/header.php'; ?>
                     <option <?= $status === $s ? 'selected' : '' ?>><?= $s ?></option><?php endforeach; ?>
             </select></div><button class="btn gray">Filtrar</button>
     </form>
+
     <div class="scroll">
         <table>
             <tr>
